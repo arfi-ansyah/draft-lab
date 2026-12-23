@@ -1,0 +1,52 @@
+/* Tampilan "arena draft": biru = aliansi, merah = musuh, emas = aksi utama */
+:root {
+  --bg: #0b1020; --bg-2: #10172b; --panel: #141c33; --card: #1b2542; --card-2: #1b2542; --card-3: #24305270; --elev: #243052;
+  --border: #2c3a63; --border-2: #3b4b7a; --text: #ffffff; --text-soft: #e3e9f8; --muted: #b9c4e0; --dim: #8e9bbd;
+  --ally: #4da3ff; --enemy: #ff6b6b; --enemy-soft: rgba(255,107,107,.14);
+  --gold: #ffc247; --gold-2: #ffd173; --gold-soft: rgba(255,194,71,.14); --emerald: #4da3ff; --emerald-2: #7bbcff;
+  --font: 'Barlow', system-ui, 'Segoe UI', Roboto, sans-serif; --radius: 14px;
+}
+body { font-family: var(--font); font-size: 15px; color: var(--text);
+  background: linear-gradient(100deg, rgba(36,99,190,.22), transparent 40%, transparent 60%, rgba(190,48,70,.2)) fixed, var(--bg); }
+button, input { font-family: inherit; }
+
+/* header & navigasi */
+.topbar { background: #0b1020f2; border-bottom: 2px solid; border-image: linear-gradient(90deg, var(--ally), var(--gold), var(--enemy)) 1; }
+.brand-name { font-size: 22px; font-weight: 800; font-style: italic; }
+.brand-mark { background: var(--gold); color: #1a1200; box-shadow: none; }
+.nav-link { font-size: 15px; font-weight: 700; border-radius: 10px; }
+.nav-link.active { background: var(--gold); border-color: var(--gold); color: #1a1200; }
+
+/* panel tim */
+.panel { background: var(--panel); border: 1px solid var(--border); box-shadow: none; }
+.draft-workspace.v4 .team-panel.is-ally { background: linear-gradient(180deg, #16305c, var(--panel) 55%); border-color: #34649f; border-top: 4px solid var(--ally); }
+.draft-workspace.v4 .team-panel.is-enemy { background: linear-gradient(180deg, #4a1d33, var(--panel) 55%); border-color: #8d4050; border-top: 4px solid var(--enemy); }
+.draft-workspace.v4 .tp-title h2 { font-size: 20px; font-weight: 800; font-style: italic; }
+.draft-workspace.v4 .is-ally .tp-title h2 { color: #8cc4ff; }
+.draft-workspace.v4 .is-enemy .tp-title h2 { color: #ff9a9a; }
+.draft-workspace.v4 .tslot { background: #0d1428b3; border-radius: 12px; }
+.draft-workspace.v4 .tslot.empty { border: 1.5px dashed var(--border-2); }
+.draft-workspace.v4 .tslot.active { border: 2px solid var(--gold); background: var(--gold-soft); }
+
+/* tab tengah, filter, pencarian */
+.draft-workspace.v4 .center-tab { font-size: 14px; border-radius: 10px; }
+.draft-workspace.v4 .center-tab.active { background: var(--gold); color: #1a1200; }
+.draft-workspace.v4 .inp-wrap { background: #0d1428; border: 1.5px solid var(--border-2); border-radius: 12px; }
+.draft-workspace.v4 .inp-wrap:focus-within, .inp-wrap:focus-within { border-color: var(--gold); }
+.fchip { border-radius: 999px; background: var(--card); }
+.draft-workspace.v4 .fchip.active, .fchip.active, .mode-btn.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold-2); }
+.draft-workspace.v4 .sel-hero { border-color: var(--gold); background: var(--gold-soft); font-size: 14px; }
+
+/* kartu hero */
+.draft-workspace.v4 .hc-ph .portrait { border: 2px solid var(--border); border-radius: 14px; }
+.draft-workspace.v4 .hero-card:hover .portrait { border-color: var(--gold); }
+.draft-workspace.v4 .hc-name { font-weight: 700; font-size: 13px; }
+
+/* tombol, kartu rekomendasi, halaman counter & panduan */
+.btn { border-radius: 10px; font-weight: 700; }
+.btn-gold { background: var(--gold); border-color: var(--gold); color: #1a1200; }
+.ai-card { background: var(--card); border-left: 4px solid var(--gold); border-radius: 14px; }
+.hero-tile { border-radius: 12px; }
+.guide-grid > * { border-top: 3px solid var(--ally); }
+h1, h2, h3 { font-weight: 800; letter-spacing: .005em; }
+.draft-workspace.v4 .tp-title h2 { font-size: 17px; letter-spacing: 0; }
