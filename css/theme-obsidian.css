@@ -2238,3 +2238,35 @@ body.view-draft .main {
   .fchip { min-height: 34px; padding: 0 10px; gap: 6px; font-size: 11px; }
   .fchip-lane-code { min-width: 30px; }
 }
+
+/* ===== Tampilan lebih ramah pengguna ===== */
+.draft-workspace.v4 .hero-card:focus-visible, .draft-workspace.v4 button:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+
+/* Kartu hero: hanya gambar, nama, dan tombol detail (i). Semua ukuran layar. */
+  .draft-workspace.v4 .pool-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 12px 8px; padding: 2px; }
+  .draft-workspace.v4 .hero-card { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+  .draft-workspace.v4 .hc-ph { aspect-ratio: auto; overflow: visible; background: transparent; }
+  .draft-workspace.v4 .hc-ph .portrait { position: relative; inset: auto; display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 12px; border: 1px solid var(--border); }
+  .draft-workspace.v4 .hc-ph .hc-top, .draft-workspace.v4 .hc-ph .hc-patch, .draft-workspace.v4 .hc-tier,
+  .draft-workspace.v4 .hc-score, .draft-workspace.v4 .hc-rank, .draft-workspace.v4 .hc-used { display: none; }
+  .draft-workspace.v4 .hc-body { position: static; height: 20px; padding: 3px 0 0; background: none; }
+  .draft-workspace.v4 .hc-name { font-size: 11.5px; font-weight: 600; text-shadow: none; }
+  .draft-workspace.v4 .hc-info { left: 4px; right: auto; bottom: 24px; width: 24px; height: 24px; border-radius: 50%; opacity: 1; }
+  .draft-workspace.v4 .hc-info::after { content: ""; position: absolute; inset: -5px; }
+  .draft-workspace.v4 .hc-info .ico { width: 13px; height: 13px; }
+  /* sudah dipilih: gambar diredupkan + bingkai warna tim */
+  .draft-workspace.v4 .hero-card.is-used .portrait { opacity: 0.4; border-width: 2px; }
+  .draft-workspace.v4 .hero-card.used-ally .portrait { border-color: #22d3ee; }
+  .draft-workspace.v4 .hero-card.used-enemy .portrait { border-color: #f472b6; }
+
+@media (max-width: 820px) {
+  .draft-workspace.v4 .pool-filter-chips .filter-chip-row { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; padding-bottom: 2px; }
+  .draft-workspace.v4 .filter-chip-row::-webkit-scrollbar { display: none; }
+  .draft-workspace.v4 .fchip { flex: 0 0 auto; min-height: 38px; padding: 6px 12px; border-radius: 999px; }
+  .draft-workspace.v4 .mode-btn { min-height: 34px; padding-top: 5px; padding-bottom: 5px; }
+  .draft-workspace.v4 .pool-meta:not(:has(.filter-reset)) { display: none; }
+}
+@media (min-width: 821px) {
+  .draft-workspace.v4 .pool-grid { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
+  .draft-workspace.v4 .hc-name { font-size: 12.5px; }
+}

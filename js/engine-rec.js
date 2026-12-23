@@ -136,7 +136,7 @@
       const metaTier = h.mlbbggTier || (h.hub && h.hub.tier);
       if (metaTier && s.power >= 0.12) {
         const src = h.mlbbggTier ? 'mlbb.gg' : 'MLBBHub';
-        let m = 'Meta ' + metaTier + '-tier (' + src + (h.hub && h.hub.wr != null ? ', WR ' + h.hub.wr.toFixed(1) + '%' : '') + ')';
+        let m = 'Meta ' + '(' + src + (h.hub && h.hub.wr != null ? ', WR ' + h.hub.wr.toFixed(1) + '%' : '') + ')';
         const pk = h.hub && h.hub.patch && h.hub.patch.k;
         if (pk === 'buff') m += ' | di-buff patch ' + (NS.data.hubMeta.patchVersion || '');
         else if (pk === 'nerf') m += ' | kena nerf';
@@ -230,7 +230,7 @@
     const metaTier2 = h.mlbbggTier || (h.hub && h.hub.tier);
     if (metaTier2) {
       const src2 = h.mlbbggTier ? 'mlbb.gg' : 'MLBBHub';
-      let metaLine = 'Meta ' + metaTier2 + '-tier (' + src2 + ')' + (h.hub && h.hub.wr != null ? ' | WR ' + h.hub.wr.toFixed(1) + '%' : '');
+      let metaLine = 'Meta ' + '(' + src2 + ')' + (h.hub && h.hub.wr != null ? ' | WR ' + h.hub.wr.toFixed(1) + '%' : '');
       const pk = h.hub && h.hub.patch && h.hub.patch.k;
       if (pk === 'buff') metaLine += ' | di-buff patch ' + (NS.data.hubMeta.patchVersion || '');
       else if (pk === 'nerf') metaLine += ' | kena nerf';

@@ -208,7 +208,7 @@
       const power = h.power || 0;
       weight += 0.3 * power;
       weight = clamp(weight, 0.55, 1.8);
-      if (h.hub && h.hub.tier) reasons.push('meta ' + h.hub.tier + '-tier' + (typeof h.hub.wr === 'number' ? ' (' + h.hub.wr.toFixed(1) + '% WR)' : ''));
+      if (h.hub && h.hub.tier) reasons.push('meta' + (typeof h.hub.wr === 'number' ? ' (' + h.hub.wr.toFixed(1) + '% WR)' : ''));
       if (h.hub && h.hub.patch && h.hub.patch.k === 'buff') reasons.push('baru di-buff patch ' + (NS.data.hubMeta && NS.data.hubMeta.patchVersion || ''));
       if (H('burst')) reasons.push('sumber burst');
       if (H('dps')) reasons.push(H('late') ? 'hypercarry late game' : 'damage berkelanjutan');

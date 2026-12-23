@@ -98,6 +98,7 @@
   };
   // Tier badge: prefer mlbb.gg meta tierlist (requested source), keep MLBBHub stats in tooltip.
   App.tierBadge = function (hero, cls) {
+    return ''; // tier disembunyikan dari tampilan; data tier tetap dipakai AI
     const hub = hero && hero.hub;
     const gg = hero && hero.mlbbggTier;
     const tier = gg || (hub && hub.tier);

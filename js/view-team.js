@@ -261,7 +261,7 @@
     for (const slug of d.enemySlugs) {
       const h = NS.hero(slug);
       const cs = NS.countersOf(slug, 3);
-      lines.push('- ' + h.name + (h.hub ? ' [' + h.hub.tier + '-tier, WR ' + (h.hub.wr != null ? h.hub.wr.toFixed(1) + '%' : '-') + ']' : '') + ' → ' +
+      lines.push('- ' + h.name + (h.hub ? ' [WR ' + (h.hub.wr != null ? h.hub.wr.toFixed(1) + '%' : '-') + ']' : '') + ' → ' +
         cs.map((c) => c.hero.name + (c.hubPp ? ' (+' + c.hubPp.toFixed(1) + 'pp WR' + (c.votes ? ', ' + c.votes + ' vote' : '') + ')' : c.votes ? ' (' + c.votes + ' vote)' : '')).join(', '));
       if (cs[0]) lines.push('  Strategi: ' + (NS.strategyFor(cs[0].slug, slug)[0] || ''));
     }
@@ -270,7 +270,7 @@
       lines.push('REKOMENDASI TIM COUNTER:');
       d.result.proposals.forEach((pr, i) => {
         lines.push((i + 1) + '. ' + pr.archName + ' (skor tim ' + pr.teamScore + ') — ' + pr.why);
-        pr.slots.forEach((sl) => lines.push('   ' + NS.LANES[sl.lane].short + ' ' + sl.hero.name + (sl.hero.hub ? ' [' + sl.hero.hub.tier + '-tier]' : '') + ' — ' + sl.role + (sl.reasons[0] ? ' — ' + sl.reasons[0] : '')));
+        pr.slots.forEach((sl) => lines.push('   ' + NS.LANES[sl.lane].short + ' ' + sl.hero.name + ' — ' + sl.role + (sl.reasons[0] ? ' — ' + sl.reasons[0] : '')));
         lines.push('   Early: ' + pr.gameplan.early);
         lines.push('   Mid: ' + pr.gameplan.mid);
         lines.push('   Late: ' + pr.gameplan.late);

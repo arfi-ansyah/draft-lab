@@ -47,7 +47,6 @@
     const tierLabel = ggTier || (hub && hub.tier) || '-';
     const tierSrc = ggTier ? 'Meta mlbb.gg (Mythic)' : 'Meta MLBBHub';
     return '<div class="ha-meta">' +
-      '<div class="ham-item ham-tier">' + App.tierBadge(h, 'tier-lg') + '<div><b>Tier ' + esc(tierLabel) + '</b><span>' + esc(tierSrc) + '</span></div></div>' +
       (hub ? '<div class="ham-item"><b>' + fmtPct(hub.wr, 2) + '</b><span>Win rate</span></div>' +
       '<div class="ham-item"><b>' + fmtPct(hub.pr, 2) + '</b><span>Pick rate</span></div>' +
       '<div class="ham-item"><b>' + fmtPct(hub.br, 2) + '</b><span>Ban rate</span></div>' : '') +
@@ -182,7 +181,7 @@
         '<p class="page-sub">Pilih hero untuk melihat siapa yang mengalahkannya, strategi melawannya, dan hero apa yang bisa dia kalahkan — gabungan vote komunitas MoleBuild, statistik counter + sinergi MLBBHub, dan analisis kit.</p></div></section>' +
       '<div class="counter-layout">' +
         '<section class="panel pick-hero-panel">' +
-          '<div class="pool-head"><div class="pool-title"><h2>Pilih Hero</h2><span class="pool-sub">' + list.length + ' hero • badge huruf = tier meta MLBBHub (Mythic 7 hari)</span></div>' +
+          '<div class="pool-head"><div class="pool-title"><h2>Pilih Hero</h2><span class="pool-sub">' + list.length + ' hero</span></div>' +
             '<div class="pool-filters">' +
               '<label class="inp-wrap">' + App.icon('search') + '<input id="counter-search" type="search" placeholder="Cari hero..." autocomplete="off" data-input="counter-search" value="' + esc(cp.search) + '"></label>' +
               modeSwitch +
@@ -314,7 +313,7 @@
             '<li><b>Kebutuhan komposisi</b> — frontline tank, hard CC, keseimbangan damage fisik/magic, anti-heal bila musuh kaya sustain.</li>' +
             '<li><b>Kecocokan lane</b> — lane utama dan flex lane dari tier list MLBBHub; lane sekunder dari ringkasan kit tetap bisa dipakai dengan penalti lebih besar.</li>' +
           '</ul>' +
-          '<p>Badge huruf di kartu hero adalah <b>tier meta mlbb.gg</b> (SS/S–D). Badge panah ▲/▼ kecil menandakan hero itu mendapat <b>buff/nerf</b> di patch terbaru.</p>' +
+          '<p>Badge panah ▲/▼ kecil menandakan hero itu mendapat <b>buff/nerf</b> di patch terbaru.</p>' +
           '<h2>3. Counter per hero &amp; strateginya</h2>' +
           '<p>Halaman <b>Counter Hero</b> (atau ikon info di kartu hero) menampilkan siapa yang mengalahkan hero tertentu, siapa yang dikalahkannya, vote komunitas beserta alasannya, statistik matchup MLBBHub (+pp win rate, tren early/mid/late), catatan counter resmi, dan strategi yang digenerate dari tag kit: anti-heal, anti-dash, CC timing, burst vs carry rapuh, poke, true damage vs tank, dan seterusnya.</p>' +
           '<h2>4. Analisis 5 hero (tim vs tim)</h2>' +
