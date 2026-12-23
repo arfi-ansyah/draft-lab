@@ -2279,3 +2279,178 @@ input[type="search"] { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .draft-workspace.v4 .ts-sub { flex-wrap: wrap; row-gap: 2px; }
 .draft-workspace.v4 .ts-role { max-width: none; flex: 0 0 auto; }
+/* Enemy-pick role grouping */
+.pool-role-group + .pool-role-group { margin-top: 14px; }
+.pool-role-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(48, 66, 55, 0.7);
+  color: var(--text-soft);
+}
+.pool-role-head .ico { width: 15px; height: 15px; color: var(--emerald-2); }
+.pool-role-name {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #DCEAE1;
+}
+.pool-role-count {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(66, 201, 138, 0.10);
+  border: 1px solid rgba(66, 201, 138, 0.16);
+  color: var(--emerald-2);
+  font-size: 10px;
+  font-weight: 800;
+  text-align: center;
+}
+
+
+/* Global UI mode toggle (samping Panduan) */
+.ui-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  margin-left: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(16, 23, 19, 0.55);
+  vertical-align: middle;
+}
+.ui-mode-btn {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ui-mode-btn:hover { color: var(--text); background: rgba(66,201,138,0.06); }
+.ui-mode-btn.active {
+  color: #EAF7F0;
+  background: rgba(66, 201, 138, 0.14);
+  border-color: rgba(66, 201, 138, 0.28);
+}
+
+/* Mode Simpel: tampilan hero simpel, terutama counter & analisis */
+.pool-grid.is-simple .hero-card .hc-top,
+.pool-grid.is-simple .hero-card .hc-role,
+.pool-grid.is-simple .hero-card .hc-score,
+.pool-grid.is-simple .hero-card .hc-rank { display: none !important; }
+.pool-grid.is-simple .hero-card .hc-info {
+  opacity: 0;
+  transform: scale(0.92);
+}
+.pool-grid.is-simple .hero-card:hover .hc-info,
+.pool-grid.is-simple .hero-card:focus-within .hc-info { opacity: 1; transform: scale(1); }
+
+body.ui-simple .hero-tile .tile-name,
+body.ui-simple .hero-tile .tile-tier { display: none !important; }
+body.ui-simple .hero-tile { padding: 6px; }
+body.ui-simple .ai-details,
+body.ui-simple .ai-note-line,
+body.ui-simple .ai-note,
+body.ui-simple .cc-strat,
+body.ui-simple .cc-quotes,
+body.ui-simple .draft-brief-card .bullet-list,
+body.ui-simple .draft-brief-card .ta-text,
+body.ui-simple .ta-text.dim,
+body.ui-simple .anal-weak li span,
+body.ui-simple .match-note { display: none !important; }
+body.ui-simple .draft-brief-card .ta-block h4,
+body.ui-simple .draft-brief-card .draft-brief-col h4 { margin-bottom: 0; }
+body.ui-simple .anal-weak li { padding: 4px 0; }
+@media (max-width: 720px) {
+  .ui-mode-switch { margin-left: 0; margin-top: 6px; }
+}
+body.ui-simple .sel-hero .sel-meta,
+body.ui-simple .sel-hero .sel-stats { display: none !important; }
+body.ui-simple .tslot .ts-role,
+body.ui-simple .tslot .ts-dmg,
+body.ui-simple .tslot .ts-edge-inline { display: none !important; }
+/* Simple mode: hide as much descriptive text as possible (esp. counter & analysis) */
+body.ui-simple .page-sub,
+body.ui-simple .ha-desc,
+body.ui-simple .ha-note,
+body.ui-simple .ha-lede,
+body.ui-simple .ha-tags,
+body.ui-simple .tips-section,
+body.ui-simple .side-note,
+body.ui-simple .patch-box p,
+body.ui-simple .patch-box .patch-changes,
+body.ui-simple .cc-strat,
+body.ui-simple .cc-quotes,
+body.ui-simple .cc-phases,
+body.ui-simple .cc-actions .btn-ghost,
+body.ui-simple .ai-details,
+body.ui-simple .ai-note-line,
+body.ui-simple .ai-note,
+body.ui-simple .ai-reason,
+body.ui-simple .rec-reasons,
+body.ui-simple .rec-reason,
+body.ui-simple .prop-reason,
+body.ui-simple .prop-reasons,
+body.ui-simple .ta-text,
+body.ui-simple .draft-brief-card .bullet-list,
+body.ui-simple .draft-brief-card .ta-text,
+body.ui-simple .draft-brief-card .ta-block,
+body.ui-simple .draft-brief-grid,
+body.ui-simple .proposal .prop-meta,
+body.ui-simple .proposal .prop-rows,
+body.ui-simple .eval-panel .ta-text,
+body.ui-simple .anal-weak li span,
+body.ui-simple .match-note { display: none !important; }
+body.ui-simple .draft-brief-card { padding-bottom: 10px; }
+body.ui-simple .cc-meta,
+body.ui-simple .cc-bar,
+body.ui-simple .prop-sub,
+body.ui-simple .prop-score-line,
+body.ui-simple .analysis-head-sub,
+body.ui-simple .pool-sub,
+body.ui-simple .section-sub { display: none !important; }
+body.ui-simple .kicker,
+body.ui-simple .ai-tags,
+body.ui-simple .prop-tags,
+body.ui-simple .role-chips { display: none !important; }
+
+/* Mode Simpel: gambar, nama, tombol i. Mode Serius: tambah skor, peringkat, role, lane, alasan. */
+body.ui-serious .draft-workspace.v4 .hc-score, body.ui-serious .draft-workspace.v4 .hc-rank { display: block; }
+body.ui-serious .draft-workspace.v4 .pool-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); align-items: start; }
+.draft-workspace.v4 .hc-note { font-size: 11px; line-height: 1.4; color: var(--muted); }
+.draft-workspace.v4 .hc-note b { display: block; color: var(--text); font-weight: 600; }
+.draft-workspace.v4 .hc-note p { margin: 3px 0 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+body.ui-simple .draft-workspace.v4 .hc-info { opacity: 1; transform: none; }
+body.ui-simple .ai-why, body.ui-simple .ai-strat, body.ui-simple .ai-skill-chips, body.ui-simple .ai-det,
+body.ui-simple .ai-actions > :not([data-act="pick"]):not([class*="gold"]):not([data-act="open-hero"]),
+body.ui-simple .cc-phases, body.ui-simple .cc-votes, body.ui-simple .ta-text,
+body.ui-simple .comp-flags, body.ui-simple .ta-section li > span:not(:first-child) { display: none !important; }
+@media (max-width: 820px) {
+  .topbar-inner { flex-wrap: wrap; row-gap: 6px; }
+  .topbar .nav { flex-wrap: wrap; min-width: 0; width: 100%; overflow: visible; }
+  .topbar .ui-mode-switch { display: flex; width: 100%; margin: 0; }
+  .topbar .ui-mode-btn { flex: 1; min-height: 36px; }
+}
+.ui-mode-btn.active { background: var(--gold); color: #1a1200; }
+/* Simpel · Analisis: hanya lane, hero, dan skor */
+body.ui-simple .lc-reasons, body.ui-simple .lc-match, body.ui-simple .lc-role, body.ui-simple .lc-id > :not(:first-child):not(img),
+body.ui-simple .arch-id, body.ui-simple .prop-title p, body.ui-simple .prop-note, body.ui-simple .gameplan,
+body.ui-simple .ta-block:has(.bullet-list), body.ui-simple .ta-block:has(.ta-text), body.ui-simple .draft-brief-card,
+body.ui-simple .matrix-wrap, body.ui-simple .mx-legend { display: none !important; }
+body.ui-simple .lineup-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: start; }
+body.ui-simple .ta-block:has(.gameplan), body.ui-simple .ta-block:has(.matrix-wrap),
+body.ui-simple .threat-top > span, body.ui-simple .threat-w,
+body.ui-simple .ta-section:has(> .draft-brief-card:only-child), body.ui-simple .panel:has(> .draft-brief-grid) { display: none !important; }
+.topbar .nav-link { white-space: nowrap; }
+@media (min-width: 821px) and (max-width: 1200px) { .topbar-meta { display: none; } }
+body.ui-simple .eval-panel:not(:has(.eval-bar, .eval-score)) { display: none !important; }

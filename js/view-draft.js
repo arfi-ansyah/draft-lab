@@ -18,7 +18,7 @@
       '<div class="draft-col draft-col-hero">' +
         '<div class="center-tabs" role="tablist" aria-label="Bagian draft">' +
           tabs.map(([ic, label, title], i) => '<button class="center-tab' + (i === tab ? ' active' : '') + '" role="tab" aria-selected="' + (i === tab) + '" data-act="center-tab" data-tab="' + i + '" title="' + title + '">' + App.icon(ic) + '<span>' + label + '</span></button>').join('') +
-          '<span class="center-hint">' + App.icon('chevs') + 'geser</span>' +
+          // '<span class="center-hint">' + App.icon('chevs') + 'geser</span>' +
         '</div>' +
         '<div class="center-viewport" id="center-viewport">' +
           '<div class="center-slide center-slide-pool" data-slide="0">' + App.renderPool() + '</div>' +
@@ -132,41 +132,48 @@
     } else {
       list.sort((a, b) => a.name.localeCompare(b.name));
     }
+    if (act) {
+      const T = { SS: 0, S: 1, A: 2, B: 3, C: 4, D: 5 };
+      const tv = (h) => (h.hub && h.hub.tier in T ? T[h.hub.tier] : 6);
+      if (!recMode && !q) list.sort((a, b) => tv(a) - tv(b) || a.name.localeCompare(b.name));
+      const fit = (h) => (h.lanes[0] === act.lane ? 0 : h.lanes.includes(act.lane) ? 1 : 2);
+      list.sort((a, b) => fit(a) - fit(b)); // stabil: urutan rekomendasi/meta tetap
+    }
     return { list, recMap, recMode, act, total: NS.allHeroes().length, recCount: recMap.size };
   };
 
-  function heroCard(h, recInfo, recMode) {
+        function heroCard(h, recInfo, recMode, simple) {
     const s = App.state;
     const r = recInfo && recInfo.rec;
     const off = recMode && !r;
     const usedTeam = s.draft.ally.includes(h.slug) ? 'ally' : s.draft.enemy.includes(h.slug) ? 'enemy' : null;
-    const tip = h.name + ' · ' + h.roles.join(' / ') + ' · ' + h.lanes.map((l) => NS.LANES[l].short).join('/') +
-      (r && r.reasons && r.reasons[0] ? ' — ' + r.reasons[0] : '') + (off ? ' · di luar lane utama' : '');
-    return '<div class="hero-card' + (recMode ? ' rec' : '') + (off ? ' offlane' : '') + (usedTeam ? ' is-used used-' + usedTeam : '') + '" data-act="pick" data-slug="' + h.slug + '" role="button" tabindex="0" title="' + esc(tip) + '">' +
+    const tip = h.name + ' - ' + h.roles.join(' / ') + ' - ' + h.lanes.map((l) => NS.LANES[l].short).join('/') +
+      (r && r.reasons && r.reasons[0] ? ' - ' + r.reasons[0] : '') + (off ? ' - di luar lane utama' : '');
+    return '<div class="hero-card' + (recMode ? ' rec' : '') + (off ? ' offlane' : '') + (usedTeam ? ' is-used used-' + usedTeam : '') + (simple ? ' is-simple' : '') + '" data-act="pick" data-slug="' + h.slug + '" role="button" tabindex="0" title="' + esc(tip) + '">' +
       '<div class="hc-ph">' + App.portrait(h) +
-        '<div class="hc-top">' + App.tierBadge(h, 'hc-tier') + '<span class="hc-role">' + esc(h.roles[0] || '') + '</span>' + App.patchBadge(h, false, 'hc-patch') + '</div>' +
-        (r ? '<span class="hc-score">' + r.score + '</span>' : '') +
-        (r && recInfo.rank <= 3 ? '<span class="hc-rank">#' + recInfo.rank + '</span>' : '') +
-        (off && !usedTeam ? '<span class="hc-rank off">OFF</span>' : '') +
-        (usedTeam ? '<span class="hc-used ' + usedTeam + '">' + (usedTeam === 'ally' ? 'ALIANSI' : 'MUSUH') + '</span>' : '') +
+        (simple ? '' :
+          '<div class="hc-top">' + App.tierBadge(h, 'hc-tier') + '<span class="hc-role">' + esc(h.roles[0] || '') + '</span>' + App.patchBadge(h, false, 'hc-patch') + '</div>' +
+          (r ? '<span class="hc-score">' + r.score + '</span>' : '') +
+          (r && recInfo.rank <= 3 ? '<span class="hc-rank">#' + recInfo.rank + '</span>' : '') +
+          (off && !usedTeam ? '<span class="hc-rank off">OFF</span>' : '')
+        ) +
+        (usedTeam && !simple ? '<span class="hc-used ' + usedTeam + '">' + (usedTeam === 'ally' ? 'ALIANSI' : 'MUSUH') + '</span>' : '') +
         '<button class="hc-info" data-act="open-hero" data-slug="' + h.slug + '" aria-label="Detail ' + esc(h.name) + '">' + App.icon('info') + '</button>' +
         '<div class="hc-body"><span class="hc-name">' + esc(h.name) + '</span></div>' +
       '</div>' +
+      (simple ? '' : '<div class="hc-note"><b>' + esc(h.roles.join(' / ')) + '</b><span>' + h.lanes.map((l) => NS.LANES[l].short).join(' · ') + '</span>' +
+        (r && r.reasons && r.reasons[0] ? '<p>' + esc(r.reasons[0]) + '</p>' : '') + '</div>') +
       '</div>';
   }
 
-  // Detail hero yang sedang menempati slot aktif (atau petunjuk singkat bila slot masih kosong).
+  // Detail hero yang sedang menempati slot aktif.
   App.renderSelectedHero = function (act) {
-    if (!act) {
-      return '<div class="sel-hero empty">' + App.icon('check') + '<span>Semua slot terisi — klik slot lane untuk mengganti hero.</span></div>';
-    }
+    if (!act) return '';
     const s = App.state;
     const lane = NS.LANES[act.lane];
     const teamLabel = act.team === 'ally' ? 'Aliansi' : 'Musuh';
     const slug = s.draft[act.team][act.idx];
-    if (!slug) {
-      return '<div class="sel-hero empty' + (act.team === 'enemy' ? ' is-enemy' : '') + '">' + App.icon('plus') + '<span>Slot <b>' + lane.short + ' · ' + teamLabel + '</b> — pilih hero di bawah.</span></div>';
-    }
+    if (!slug) return '';
     const h = NS.hero(slug);
     const hub = h.hub || {};
     const stats = [];
@@ -202,9 +209,19 @@
     const laneOpts = [['all', 'Semua', 'ALL']].concat(NS.LANE_ORDER.map((l) => [l, NS.LANES[l].name, NS.LANES[l].short]));
     const activeCount = (q ? 1 : 0) + (s.pool.role !== 'all' ? 1 : 0) + (s.pool.lane !== 'all' ? 1 : 0);
     const filtered = activeCount > 0;
-    const cards = list.length
-      ? list.map((h) => heroCard(h, recMap.get(h.slug), recMode)).join('')
-      : '<div class="pool-empty">Tidak ada hero yang cocok dengan filter ini.</div>';
+    const enemyPick = !!(act && act.team === 'enemy');
+    const simple = App.state.uiMode === 'simple';
+    let cards = '';
+    if (!list.length) {
+      cards = '<div class="pool-empty">Tidak ada hero yang cocok dengan filter ini.</div>';
+    } else {
+      const grid = (arr) => '<div class="pool-grid' + (simple ? ' is-simple' : '') + '">' + arr.map((h) => heroCard(h, recMap.get(h.slug), recMode, simple)).join('') + '</div>';
+      const main = act ? list.filter((h) => h.lanes.includes(act.lane)) : [];
+      const rest = act ? list.filter((h) => !h.lanes.includes(act.lane)) : list;
+      const head = (t, n) => '<div class="pool-role-head"><span class="pool-role-name">' + esc(t) + '</span><span class="pool-role-count">' + n + '</span></div>';
+      cards = (main.length ? head('Cocok untuk ' + NS.LANES[act.lane].name, main.length) + grid(main) : '') +
+        (rest.length ? (main.length ? head('Hero lainnya', rest.length) : '') + grid(rest) : '');
+    }
 
     const modeSwitch = '<div class="filter-mode-switch" role="tablist" aria-label="Mode filter">' +
       '<button class="mode-btn' + (mode === 'role' ? ' active' : '') + (s.pool.role !== 'all' ? ' has-filter' : '') + '" data-act="pool-mode" data-mode="role" role="tab" aria-selected="' + (mode === 'role') + '">' + App.icon('users') + '<span>Role</span></button>' +
@@ -228,9 +245,10 @@
       '<div class="pool-meta">' +
         '<span class="pool-result-count" id="pool-count">Menampilkan <b>' + list.length + '</b>' + (filtered ? ' dari ' + total : '') + ' hero</span>' +
         (filtered ? '<span class="filter-active-count">' + activeCount + ' filter aktif</span><button class="filter-reset" data-act="reset-pool" aria-label="Reset semua filter hero">' + App.icon('reset') + 'Reset</button>' : '') +
+        (enemyPick ? '<span class="filter-active-count">Mode pilih musuh ? dikelompokkan per role</span>' : '') +
       '</div>' +
       App.renderSelectedHero(act) +
-      '<div class="pool-grid">' + cards + '</div>' +
+      cards +
       '</section>';
   };
 

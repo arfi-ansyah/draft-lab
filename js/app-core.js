@@ -21,6 +21,7 @@
   const App = window.MLBApp = {
     state: {
       view: 'draft',
+      uiMode: 'serious', // 'simple' | 'serious'
       draft: { ally: [null, null, null, null, null], enemy: [null, null, null, null, null] },
       active: null,
       lockAllies: true,
@@ -197,11 +198,12 @@
     const s = App.state;
     for (let k = 1; k <= 5; k++) {
       const j = (idx + k) % 5;
-      if (!s.draft[team][j]) { s.active = { team, idx: j }; return; }
+      if (!s.draft[team][j]) { s.active = { team, idx: j }; if (App.syncPoolToActive) App.syncPoolToActive(); return; }
     }
     const other = team === 'ally' ? 'enemy' : 'ally';
-    for (let j = 0; j < 5; j++) if (!s.draft[other][j]) { s.active = { team: other, idx: j }; return; }
+    for (let j = 0; j < 5; j++) if (!s.draft[other][j]) { s.active = { team: other, idx: j }; if (App.syncPoolToActive) App.syncPoolToActive(); return; }
     s.active = { team, idx };
+    if (App.syncPoolToActive) App.syncPoolToActive();
   };
   App.assignHero = function (slug, team, idx) {
     const s = App.state;
@@ -274,12 +276,17 @@
       ['counter', '#/counter', 'Counter Hero', 'target'],
       ['guide', '#/guide', 'Panduan', 'book'],
     ];
+    const ui = s.uiMode === 'simple' ? 'simple' : 'serious';
+    const modeToggle = '<div class="ui-mode-switch" role="tablist" aria-label="Mode tampilan">' +
+      '<button class="ui-mode-btn' + (ui === 'simple' ? ' active' : '') + '" data-act="ui-mode" data-mode="simple" title="Mode Simpel">Simpel</button>' +
+      '<button class="ui-mode-btn' + (ui === 'serious' ? ' active' : '') + '" data-act="ui-mode" data-mode="serious" title="Mode Serius">Serius</button>' +
+    '</div>';
     return '<header class="topbar"><div class="topbar-inner">' +
       '<a class="brand" href="#/draft" aria-label="DraftLab MLBB">' +
       '<span class="brand-mark">' + App.icon('bolt') + '</span>' +
       '<span class="brand-text"><span class="brand-name">DRAFT<span>LAB</span></span><span class="brand-sub">MLBB Counter Draft &amp; Analisis 5v5</span></span></a>' +
       '<nav class="nav" aria-label="Navigasi">' + nav.map(([id, href, label, ic]) =>
-        '<a class="nav-link' + (s.view === id ? ' active' : '') + '" href="' + href + '"' + (s.view === id ? ' aria-current="page"' : '') + '>' + App.icon(ic) + '<span>' + label + '</span></a>').join('') + '</nav>' +
+        '<a class="nav-link' + (s.view === id ? ' active' : '') + '" href="' + href + '"' + (s.view === id ? ' aria-current="page"' : '') + '>' + App.icon(ic) + '<span>' + label + '</span></a>').join('') + modeToggle + '</nav>' +
       '<div class="topbar-meta" title="Status sistem: data lokal aktif · Sumber: MoleBuild (vote komunitas) + MLBBHub (tier list, statistik counter, patch notes)">' +
         '<span class="dot"></span>' +
         '<span class="tm-online">Online</span><span class="tm-sep tm-sep-online">·</span>' +
@@ -320,6 +327,8 @@
     mr.innerHTML = App.renderModal();
     document.body.classList.toggle('modal-open', !!s.modal);
     document.body.classList.toggle('view-draft', s.view === 'draft');
+    document.body.classList.toggle('ui-simple', s.uiMode === 'simple');
+    document.body.classList.toggle('ui-serious', s.uiMode !== 'simple');
     if (s.view === 'draft' && App.restoreCenterScroll) App.restoreCenterScroll(prevCenter);
     if (focusId) {
       const el = document.getElementById(focusId);
@@ -333,6 +342,7 @@
   // ---------- shared actions ----------
   App.actions['open-hero'] = function (el) { App.openModal({ type: 'hero', slug: el.getAttribute('data-slug') }); };
   App.actions['close-modal'] = function () { App.closeModal(); };
+  App.actions['ui-mode'] = function (el) { App.state.uiMode = el.getAttribute('data-mode') === 'simple' ? 'simple' : 'serious'; App.render(); };
   App.actions['open-matchup'] = function (el) { App.openModal({ type: 'matchup', a: el.getAttribute('data-a'), b: el.getAttribute('data-b') }); };
   App.actions['pick'] = function (el) {
     const s = App.state;
@@ -342,14 +352,23 @@
     App.assignHero(slug, act.team, act.idx);
     App.render();
   };
+  App.syncPoolToActive = function () {
+    const act = App.getActive();
+    if (!act) return;
+    // Samakan perilaku ally/musuh: pilihan hero menyesuaikan lane slot yang diklik.
+    App.state.pool.lane = 'all'; // lane hanya mengurutkan, tidak menyaring
+    App.state.pool.role = 'all';
+  };
   App.actions['slot'] = function (el) {
     const s = App.state;
     s.active = { team: el.getAttribute('data-team'), idx: Number(el.getAttribute('data-idx')) };
+    App.syncPoolToActive();
     App.render();
   };
   App.actions['clear-slot'] = function (el, e) {
     if (e) e.stopPropagation();
     App.clearSlot(el.getAttribute('data-team'), Number(el.getAttribute('data-idx')));
+    if (App.syncPoolToActive) App.syncPoolToActive();
     App.render();
   };
 
