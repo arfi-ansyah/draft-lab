@@ -153,28 +153,61 @@
       if (cp.lane !== 'all' && !h.lanes.includes(cp.lane)) return false;
       return true;
     }).sort((a, b) => a.name.localeCompare(b.name));
-    const roleOpts = ['all', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
-    const laneOpts = ['all'].concat(NS.LANE_ORDER);
+    const mode = cp.filterMode === 'lane' ? 'lane' : 'role';
+    const roleOpts = [
+      ['all', 'Semua', 'grid'],
+      ['Tank', 'Tank', 'shield'],
+      ['Fighter', 'Fighter', 'sword'],
+      ['Assassin', 'Assassin', 'bolt'],
+      ['Mage', 'Mage', 'spark'],
+      ['Marksman', 'Marksman', 'target'],
+      ['Support', 'Support', 'users'],
+    ];
+    const laneOpts = [['all', 'Semua', 'ALL']].concat(NS.LANE_ORDER.map((l) => [l, NS.LANES[l].name, NS.LANES[l].short]));
     const tiles = list.length
       ? list.map((h) => '<button class="hero-tile' + (h.slug === slug ? ' active' : '') + '" data-act="select-counter-hero" data-slug="' + h.slug + '" title="' + esc(h.name) + '">' +
           App.portrait(h, 'tile-ph') + App.tierBadge(h, 'tile-tier') + '<span class="tile-name">' + esc(h.name) + '</span></button>').join('')
       : '<div class="pool-empty">Hero tidak ditemukan.</div>';
+    const modeSwitch = '<div class="filter-mode-switch" role="tablist" aria-label="Mode filter">' +
+      '<button class="mode-btn' + (mode === 'role' ? ' active' : '') + (cp.role !== 'all' ? ' has-filter' : '') + '" data-act="counter-mode" data-mode="role" role="tab" aria-selected="' + (mode === 'role') + '">' + App.icon('users') + '<span>Role</span></button>' +
+      '<button class="mode-btn' + (mode === 'lane' ? ' active' : '') + (cp.lane !== 'all' ? ' has-filter' : '') + '" data-act="counter-mode" data-mode="lane" role="tab" aria-selected="' + (mode === 'lane') + '">' + App.icon('grid') + '<span>Lane</span></button>' +
+    '</div>';
+    const roleChips = '<div class="filter-chip-row" aria-label="Filter role">' + roleOpts.map(([val, label, icon]) =>
+      '<button class="fchip' + (cp.role === val ? ' active' : '') + '" data-act="counter-role" data-role="' + esc(val) + '" aria-pressed="' + (cp.role === val) + '" title="' + esc(label) + '">' + App.icon(icon) + '<span>' + esc(label) + '</span></button>'
+    ).join('') + '</div>';
+    const laneChips = '<div class="filter-chip-row" aria-label="Filter lane">' + laneOpts.map(([val, label, short]) =>
+      '<button class="fchip fchip-lane' + (cp.lane === val ? ' active' : '') + '" data-act="counter-lane" data-lane="' + esc(val) + '" aria-pressed="' + (cp.lane === val) + '" title="' + esc(label) + '"><span class="fchip-lane-code">' + esc(short) + '</span><span class="fchip-label">' + esc(label) + '</span></button>'
+    ).join('') + '</div>';
     return '<section class="hero-strip"><div><h1 class="page-title">Counter <span>Hero</span></h1>' +
         '<p class="page-sub">Pilih hero untuk melihat siapa yang mengalahkannya, strategi melawannya, dan hero apa yang bisa dia kalahkan — gabungan vote komunitas MoleBuild, statistik counter + sinergi MLBBHub, dan analisis kit.</p></div></section>' +
       '<div class="counter-layout">' +
         '<section class="panel pick-hero-panel">' +
-          '<div class="pool-head"><div class="pool-title"><h2>Pilih Hero</h2><span class="pool-sub">' + list.length + ' hero · badge huruf = tier meta MLBBHub (Mythic 7 hari)</span></div>' +
+          '<div class="pool-head"><div class="pool-title"><h2>Pilih Hero</h2><span class="pool-sub">' + list.length + ' hero • badge huruf = tier meta MLBBHub (Mythic 7 hari)</span></div>' +
             '<div class="pool-filters">' +
               '<label class="inp-wrap">' + App.icon('search') + '<input id="counter-search" type="search" placeholder="Cari hero..." autocomplete="off" data-input="counter-search" value="' + esc(cp.search) + '"></label>' +
-              '<select id="counter-role" data-change="counter-role" aria-label="Filter role">' + roleOpts.map((r) => '<option value="' + r + '"' + (cp.role === r ? ' selected' : '') + '>' + (r === 'all' ? 'Semua Role' : r) + '</option>').join('') + '</select>' +
-              '<select id="counter-lane" data-change="counter-lane" aria-label="Filter lane">' + laneOpts.map((l) => '<option value="' + l + '"' + (cp.lane === l ? ' selected' : '') + '>' + (l === 'all' ? 'Semua Lane' : NS.LANES[l].name) + '</option>').join('') + '</select>' +
+              modeSwitch +
             '</div></div>' +
+          '<div class="pool-filter-chips">' + (mode === 'role' ? roleChips : laneChips) + '</div>' +
           '<div class="hero-tiles">' + tiles + '</div>' +
         '</section>' +
         '<section class="panel analysis-panel">' + App.renderHeroAnalysis(slug, {}) + '</section>' +
       '</div>';
   };
 
+  App.actions['counter-mode'] = function (el) {
+    App.state.counterPool.filterMode = el.getAttribute('data-mode') === 'lane' ? 'lane' : 'role';
+    App.render();
+  };
+  App.actions['counter-role'] = function (el) {
+    const val = el.getAttribute('data-role') || 'all';
+    App.state.counterPool.role = App.state.counterPool.role === val ? 'all' : val;
+    App.render();
+  };
+  App.actions['counter-lane'] = function (el) {
+    const val = el.getAttribute('data-lane') || 'all';
+    App.state.counterPool.lane = App.state.counterPool.lane === val ? 'all' : val;
+    App.render();
+  };
   App.actions['select-counter-hero'] = function (el) {
     App.state.counterHero = el.getAttribute('data-slug');
     App.save();
@@ -267,7 +300,7 @@
           '<p>Draft Room tidak memakai hitungan waktu. Di desktop tampil tiga kolom dengan proporsi sekitar 20% / 60% / 20%: <b>Tim Aliansi</b> (kiri), <b>Hero Selection + AI Counter + Analisis</b> (tengah, bisa digeser ke bawah), dan <b>Tim Musuh</b> (kanan). Di tablet/mobile, Tim Aliansi menjadi strip kompak di atas, Tim Musuh di bawah, dan bagian tengah bergeser kiri-kanan: <b>Hero | Counter | Analisis</b> (bisa juga lewat tab). Kamu bebas mengisi slot aliansi (emerald) dan musuh (merah hangat) dalam urutan apa pun. Klik slot untuk mengaktifkannya, lalu klik kartu hero untuk memilih. Setiap slot mewakili satu lane: <b>EXP, Jungle, Mid, Gold, Roam</b>.</p>' +
           '<p>Tombol ikon di header panel: di <b>Aliansi</b> ada kunci hero aliansi, salin ringkasan draft, dan reset draft; di <b>Musuh</b> ada dadu untuk mengisi slot musuh yang kosong dengan hero acak.</p>' +
           '<h2>2. Hero Selection &amp; AI Counter Recommendation</h2>' +
-          '<p>Bagian tengah berisi tiga bagian. <b>Hero</b>: grid 133 hero (cari, filter role, lane, dan atribut kit seperti Early/Late, Hard CC, Tanky, Mobile, Burst, Poke, Anti-heal, Sustain, Engage, Pick-off), jumlah hasil, indikator filter aktif, tombol reset filter, plus detail hero di slot aktif. <b>Counter</b>: panel <b>AI Counter Recommendation</b> yang mengelompokkan rekomendasi menjadi <b>Best Counter</b>, <b>Alternative Counter</b>, dan <b>Situational Pick</b>. <b>Analisis</b>: profil komposisi musuh, rekomendasi 5 hero, dan evaluasi draft.</p>' +
+          '<p>Bagian tengah berisi tiga bagian. <b>Hero</b>: grid 133 hero (cari, lalu filter role/lane lewat mode tombol ikon yang bisa langsung diklik) yang langsung menyusun rekomendasi counter saat slot aliansi aktif. <b>Counter</b>: panel AI untuk slot aliansi aktif — memilih target musuh fokus (atau seluruh komposisi), lalu menampilkan rekomendasi counter terurut berdasarkan skor. <b>Analisis</b>: ringkasan komposisi musuh, kelemahan, rekomendasi 5-hero, dan evaluasi tim aliansi.</p>' +
           '<ul class="bullet-list">' +
             '<li><b>Skor 1–100</b> — edge matchup (vote komunitas + statistik MLBBHub) + meta tierlist mlbb.gg (SS/S/A/B/C/D) + WR/ban MLBBHub + sinergi aliansi + kebutuhan komposisi + kecocokan lane. Label efektivitas: <b>High ≥ 88</b>, <b>Medium 78–87</b>, <b>Low &lt; 78</b>. Skor ini penilaian relatif berbasis aturan, bukan probabilitas menang.</li>' +
             '<li><b>Fokus musuh</b> — pilih <i>Semua</i> untuk analisis komposisi, atau chip satu hero musuh untuk counter individu. Lane rekomendasi mengikuti lane slot yang sedang aktif.</li>' +

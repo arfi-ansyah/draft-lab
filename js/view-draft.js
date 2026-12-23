@@ -106,7 +106,7 @@
     const s = App.state;
     const act = App.getActive();
     const q = s.pool.search.trim().toLowerCase();
-    const role = s.pool.role, lane = s.pool.lane, attr = s.pool.attr || 'all';
+    const role = s.pool.role, lane = s.pool.lane;
     const recMode = !!(act && act.team === 'ally');
     const recs = recMode ? App.ensureSlotRecs() : null;
     const recMap = new Map();
@@ -115,7 +115,6 @@
       if (q && !h.name.toLowerCase().includes(q)) return false;
       if (role !== 'all' && !h.roles.some((r) => r.toLowerCase() === role.toLowerCase())) return false;
       if (lane !== 'all' && !h.lanes.includes(lane)) return false;
-      if (attr !== 'all' && !h.tags.includes(attr)) return false;
       return true;
     });
     if (recMode) {
@@ -189,26 +188,43 @@
   App.renderPool = function () {
     const s = App.state;
     const { list, recMap, recMode, act, total } = App.poolHeroes();
-    const roleOpts = ['all', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
-    const laneOpts = ['all'].concat(NS.LANE_ORDER);
-    const attrOpts = [
-      ['all', 'Atribut'], ['early', 'Early Game'], ['late', 'Late Game'], ['cc', 'Hard CC'], ['tank', 'Tanky'],
-      ['mob', 'Mobile'], ['burst', 'Burst'], ['poke', 'Poke'], ['antiheal', 'Anti-heal'], ['sustain', 'Sustain'], ['engage', 'Engage'], ['pick', 'Pick-off'],
-    ];
     const q = s.pool.search.trim();
-    const attr = s.pool.attr || 'all';
-    const activeCount = (q ? 1 : 0) + (s.pool.role !== 'all' ? 1 : 0) + (s.pool.lane !== 'all' ? 1 : 0) + (attr !== 'all' ? 1 : 0);
+    const mode = s.pool.filterMode === 'lane' ? 'lane' : 'role';
+    const roleOpts = [
+      ['all', 'Semua', 'grid'],
+      ['Tank', 'Tank', 'shield'],
+      ['Fighter', 'Fighter', 'sword'],
+      ['Assassin', 'Assassin', 'bolt'],
+      ['Mage', 'Mage', 'spark'],
+      ['Marksman', 'Marksman', 'target'],
+      ['Support', 'Support', 'users'],
+    ];
+    const laneOpts = [['all', 'Semua', 'ALL']].concat(NS.LANE_ORDER.map((l) => [l, NS.LANES[l].name, NS.LANES[l].short]));
+    const activeCount = (q ? 1 : 0) + (s.pool.role !== 'all' ? 1 : 0) + (s.pool.lane !== 'all' ? 1 : 0);
     const filtered = activeCount > 0;
     const cards = list.length
       ? list.map((h) => heroCard(h, recMap.get(h.slug), recMode)).join('')
       : '<div class="pool-empty">Tidak ada hero yang cocok dengan filter ini.</div>';
+
+    const modeSwitch = '<div class="filter-mode-switch" role="tablist" aria-label="Mode filter">' +
+      '<button class="mode-btn' + (mode === 'role' ? ' active' : '') + (s.pool.role !== 'all' ? ' has-filter' : '') + '" data-act="pool-mode" data-mode="role" role="tab" aria-selected="' + (mode === 'role') + '">' + App.icon('users') + '<span>Role</span></button>' +
+      '<button class="mode-btn' + (mode === 'lane' ? ' active' : '') + (s.pool.lane !== 'all' ? ' has-filter' : '') + '" data-act="pool-mode" data-mode="lane" role="tab" aria-selected="' + (mode === 'lane') + '">' + App.icon('grid') + '<span>Lane</span></button>' +
+    '</div>';
+
+    const roleChips = '<div class="filter-chip-row" aria-label="Filter role">' + roleOpts.map(([val, label, icon]) =>
+      '<button class="fchip' + (s.pool.role === val ? ' active' : '') + '" data-act="pool-role" data-role="' + esc(val) + '" aria-pressed="' + (s.pool.role === val) + '" title="' + esc(label) + '">' + App.icon(icon) + '<span>' + esc(label) + '</span></button>'
+    ).join('') + '</div>';
+
+    const laneChips = '<div class="filter-chip-row" aria-label="Filter lane">' + laneOpts.map(([val, label, short]) =>
+      '<button class="fchip fchip-lane' + (s.pool.lane === val ? ' active' : '') + '" data-act="pool-lane" data-lane="' + esc(val) + '" aria-pressed="' + (s.pool.lane === val) + '" title="' + esc(label) + '"><span class="fchip-lane-code">' + esc(short) + '</span><span class="fchip-label">' + esc(label) + '</span></button>'
+    ).join('') + '</div>';
+
     return '<section class="panel pool-panel">' +
       '<div class="pool-filters pool-toolbar">' +
         '<label class="inp-wrap' + (q ? ' is-active' : '') + '">' + App.icon('search') + '<input id="pool-search" type="search" placeholder="Cari hero..." autocomplete="off" data-input="pool-search" value="' + esc(s.pool.search) + '" aria-label="Cari hero"></label>' +
-        '<select id="pool-role" class="' + (s.pool.role !== 'all' ? 'is-active' : '') + '" data-change="pool-role" aria-label="Filter role">' + roleOpts.map((r) => '<option value="' + r + '"' + (s.pool.role === r ? ' selected' : '') + '>' + (r === 'all' ? 'Semua Role' : r) + '</option>').join('') + '</select>' +
-        '<select id="pool-lane" class="' + (s.pool.lane !== 'all' ? 'is-active' : '') + '" data-change="pool-lane" aria-label="Filter lane">' + laneOpts.map((l) => '<option value="' + l + '"' + (s.pool.lane === l ? ' selected' : '') + '>' + (l === 'all' ? 'Semua Lane' : NS.LANES[l].name) + '</option>').join('') + '</select>' +
-        '<select id="pool-attr" class="' + (attr !== 'all' ? 'is-active' : '') + '" data-change="pool-attr" aria-label="Filter atribut">' + attrOpts.map(([k, label]) => '<option value="' + k + '"' + (attr === k ? ' selected' : '') + '>' + label + '</option>').join('') + '</select>' +
+        modeSwitch +
       '</div>' +
+      '<div class="pool-filter-chips">' + (mode === 'role' ? roleChips : laneChips) + '</div>' +
       '<div class="pool-meta">' +
         '<span class="pool-result-count" id="pool-count">Menampilkan <b>' + list.length + '</b>' + (filtered ? ' dari ' + total : '') + ' hero</span>' +
         (filtered ? '<span class="filter-active-count">' + activeCount + ' filter aktif</span><button class="filter-reset" data-act="reset-pool" aria-label="Reset semua filter hero">' + App.icon('reset') + 'Reset</button>' : '') +
@@ -484,9 +500,23 @@
     App.toast('Draft dikosongkan.', 'ok');
     App.render();
   };
+  App.actions['pool-mode'] = function (el) {
+    App.state.pool.filterMode = el.getAttribute('data-mode') === 'lane' ? 'lane' : 'role';
+    App.render();
+  };
+  App.actions['pool-role'] = function (el) {
+    const val = el.getAttribute('data-role') || 'all';
+    App.state.pool.role = App.state.pool.role === val ? 'all' : val;
+    App.render();
+  };
+  App.actions['pool-lane'] = function (el) {
+    const val = el.getAttribute('data-lane') || 'all';
+    App.state.pool.lane = App.state.pool.lane === val ? 'all' : val;
+    App.render();
+  };
   App.actions['reset-pool'] = function () {
     const s = App.state;
-    s.pool = { search: '', role: 'all', lane: 'all', attr: 'all' };
+    s.pool = { search: '', role: 'all', lane: 'all', filterMode: s.pool.filterMode || 'role' };
     App.render();
     const el = document.getElementById('pool-search');
     if (el) el.focus({ preventScroll: true });

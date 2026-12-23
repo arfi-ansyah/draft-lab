@@ -24,9 +24,9 @@
       draft: { ally: [null, null, null, null, null], enemy: [null, null, null, null, null] },
       active: null,
       lockAllies: true,
-      pool: { search: '', role: 'all', lane: 'all', attr: 'all' },
+      pool: { search: '', role: 'all', lane: 'all', filterMode: 'role' },
       counterHero: 'ling',
-      counterPool: { search: '', role: 'all', lane: 'all' },
+      counterPool: { search: '', role: 'all', lane: 'all', filterMode: 'role' },
       proposalTab: 0,
       expandedRec: null,
       centerTab: 0,
@@ -376,12 +376,7 @@
       const el = e.target.closest('[data-change]');
       if (!el) return;
       const key = el.getAttribute('data-change');
-      if (key === 'pool-role') App.state.pool.role = el.value;
-      else if (key === 'pool-lane') App.state.pool.lane = el.value;
-      else if (key === 'pool-attr') App.state.pool.attr = el.value;
-      else if (key === 'counter-role') App.state.counterPool.role = el.value;
-      else if (key === 'counter-lane') App.state.counterPool.lane = el.value;
-      else if (key === 'lock-allies') App.state.lockAllies = el.checked;
+      if (key === 'lock-allies') App.state.lockAllies = el.checked;
       App.save();
       App.render();
     });
