@@ -2454,3 +2454,8 @@ body.ui-simple .ta-section:has(> .draft-brief-card:only-child), body.ui-simple .
 .topbar .nav-link { white-space: nowrap; }
 @media (min-width: 821px) and (max-width: 1200px) { .topbar-meta { display: none; } }
 body.ui-simple .eval-panel:not(:has(.eval-bar, .eval-score)) { display: none !important; }
+/* HP: tim musuh di atas, tim kita di bawah (dekat jempol) */
+@media (max-width: 820px) {
+  .draft-workspace.v4 .draft-col-enemy { order: 1; }
+  .draft-workspace.v4 .draft-col-ally { order: 3; }
+}
